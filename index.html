@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FePO4 Recovery Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for range sliders to look a bit more modern */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #10b981);
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+            border: 2px solid white;
+            transition: transform 0.1s ease-in-out;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border-radius: 3px;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-teal-50 text-slate-800 font-sans p-4 md:p-8 min-h-screen">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-8 text-center md:text-left">
+            <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-emerald-600 drop-shadow-sm pb-1">FePO₄ Phosphorus Recovery Calculator</h1>
+            <p class="text-slate-600 mt-2 font-medium">Real-time mass balance calculation for chemical phosphorus removal.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-2 space-y-6">
+                
+                <div class="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border-t-4 border-t-blue-500 border-x border-b border-white">
+                    <h2 class="text-xl font-bold mb-5 text-blue-900 border-b border-blue-100 pb-3 flex items-center gap-3">
+                        <span class="bg-blue-100 text-blue-700 w-8 h-8 rounded-full flex items-center justify-center text-sm shadow-sm">1</span> 
+                        Wastewater Characteristics
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">P Concentration (mg P/L)</label>
+                                <input type="number" id="num-p-conc" min="100" max="6000" step="10" value="100" class="w-24 text-right text-sm font-bold text-blue-600 bg-blue-50 border border-slate-200 rounded p-1 focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="sync('num-p-conc', 'in-p-conc')">
+                            </div>
+                            <input type="range" id="in-p-conc" min="100" max="6000" step="10" value="100" oninput="sync('in-p-conc', 'num-p-conc')">
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">Flowrate (CMD)</label>
+                                <input type="number" id="num-flowrate" min="10" max="500" step="10" value="100" class="w-24 text-right text-sm font-bold text-blue-600 bg-blue-50 border border-slate-200 rounded p-1 focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="sync('num-flowrate', 'in-flowrate')">
+                            </div>
+                            <input type="range" id="in-flowrate" min="10" max="500" step="10" value="100" oninput="sync('in-flowrate', 'num-flowrate')">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border-t-4 border-t-indigo-500 border-x border-b border-white">
+                    <h2 class="text-xl font-bold mb-5 text-indigo-900 border-b border-indigo-100 pb-3 flex items-center gap-3">
+                        <span class="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-full flex items-center justify-center text-sm shadow-sm">2</span> 
+                        Molar Dosing Ratios
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">Fe / P Ratio</label>
+                                <input type="number" id="num-fe-p" min="1.0" max="1.5" step="0.01" value="1.05" class="w-20 text-right text-sm font-bold text-blue-600 bg-blue-50 border border-slate-200 rounded p-1 focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="sync('num-fe-p', 'in-fe-p')">
+                            </div>
+                            <input type="range" id="in-fe-p" min="1.0" max="1.5" step="0.01" value="1.05" oninput="sync('in-fe-p', 'num-fe-p')">
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">H₂O₂ / P Ratio</label>
+                                <input type="number" id="num-h2o2-p" min="0.3" max="2.0" step="0.01" value="1.00" class="w-20 text-right text-sm font-bold text-blue-600 bg-blue-50 border border-slate-200 rounded p-1 focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="sync('num-h2o2-p', 'in-h2o2-p')">
+                            </div>
+                            <input type="range" id="in-h2o2-p" min="0.3" max="2.0" step="0.01" value="1.0" oninput="sync('in-h2o2-p', 'num-h2o2-p')">
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">NH₃ / P Ratio</label>
+                                <input type="number" id="num-nh3-p" min="0" max="2.0" step="0.01" value="0.50" class="w-20 text-right text-sm font-bold text-blue-600 bg-blue-50 border border-slate-200 rounded p-1 focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="sync('num-nh3-p', 'in-nh3-p')">
+                            </div>
+                            <input type="range" id="in-nh3-p" min="0" max="2.0" step="0.01" value="0.5" oninput="sync('in-nh3-p', 'num-nh3-p')">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border-t-4 border-t-emerald-500 border-x border-b border-white">
+                    <h2 class="text-xl font-bold mb-5 text-emerald-900 border-b border-emerald-100 pb-3 flex items-center gap-3">
+                        <span class="bg-emerald-100 text-emerald-700 w-8 h-8 rounded-full flex items-center justify-center text-sm shadow-sm">3</span> 
+                        Reagent Concentrations
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">Fe (mol/L)</label>
+                                <input type="number" id="num-fecl2-conc" min="0.1" max="5.0" step="0.1" value="1.5" class="w-20 text-right text-sm font-bold text-blue-600 bg-blue-50 border border-slate-200 rounded p-1 focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="sync('num-fecl2-conc', 'in-fecl2-conc')">
+                            </div>
+                            <input type="range" id="in-fecl2-conc" min="0.1" max="5.0" step="0.1" value="1.5" oninput="sync('in-fecl2-conc', 'num-fecl2-conc')">
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">H₂O₂ (%)</label>
+                                <input type="number" id="num-h2o2-conc" min="10" max="35" step="1" value="35" class="w-20 text-right text-sm font-bold text-blue-600 bg-blue-50 border border-slate-200 rounded p-1 focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="sync('num-h2o2-conc', 'in-h2o2-conc')">
+                            </div>
+                            <input type="range" id="in-h2o2-conc" min="10" max="35" step="1" value="35" oninput="sync('in-h2o2-conc', 'num-h2o2-conc')">
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">NH₄OH (%)</label>
+                                <input type="number" id="num-nh3-conc" min="5" max="50" step="1" value="30" class="w-20 text-right text-sm font-bold text-blue-600 bg-blue-50 border border-slate-200 rounded p-1 focus:outline-none focus:ring-2 focus:ring-blue-500" oninput="sync('num-nh3-conc', 'in-nh3-conc')">
+                            </div>
+                            <input type="range" id="in-nh3-conc" min="5" max="50" step="1" value="30" oninput="sync('in-nh3-conc', 'num-nh3-conc')">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-1">
+                <div class="bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-950 text-white p-6 rounded-2xl shadow-2xl sticky top-8 ring-1 ring-white/10">
+                    <h2 class="text-2xl font-bold mb-6 border-b border-blue-700/50 pb-4 flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                        Process Outputs
+                    </h2>
+                    
+                    <div class="mb-8 bg-gradient-to-r from-emerald-500 to-teal-600 p-5 rounded-xl text-center shadow-[0_0_20px_rgba(16,185,129,0.3)] transform transition-transform hover:scale-[1.02]">
+                        <p class="text-emerald-50 text-sm font-bold tracking-wider uppercase mb-1 drop-shadow-sm">FePO₄ Produced (Dry)</p>
+                        <p class="text-5xl font-extrabold text-white drop-shadow-md">
+                            <span id="out-fepo4">0.00</span> 
+                            <span class="text-xl font-medium text-emerald-100">kg/day</span>
+                        </p>
+                    </div>
+
+                    <div class="space-y-4 bg-black/20 p-5 rounded-xl border border-white/5">
+                        <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                            <span class="text-blue-200 text-sm font-medium">Residual Fe</span>
+                            <span class="font-bold text-lg"><span id="out-fe-res">0.00</span> mg/L</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                            <span class="text-blue-200 text-sm font-medium">Ammonium (NH₄-N)</span>
+                            <span class="font-bold text-lg"><span id="out-nh4">0.00</span> mg/L</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                            <span class="text-blue-200 text-sm font-medium">Chloride (Cl⁻)</span>
+                            <span class="font-bold text-lg"><span id="out-cl">0.00</span> mg/L</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-1">
+                            <span class="text-teal-200 text-sm font-medium">Final Flowrate</span>
+                            <span class="font-bold text-teal-400 text-lg"><span id="out-volume">0.00</span> CMD</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 space-y-4">
+                        <h3 class="text-sm font-bold text-indigo-300 uppercase tracking-wider mb-3">Daily Reagent Usage</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center bg-white/5 px-4 py-3 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                                <span class="text-blue-100 text-sm font-medium">Fe reagent</span>
+                                <span class="font-bold text-blue-300 text-lg"><span id="out-vol-fecl2">0.00</span> <span class="text-sm font-normal">L/d</span></span>
+                            </div>
+                            <div class="flex justify-between items-center bg-white/5 px-4 py-3 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                                <span class="text-blue-100 text-sm font-medium">H₂O₂ Solution</span>
+                                <span class="font-bold text-blue-300 text-lg"><span id="out-vol-h2o2">0.00</span> <span class="text-sm font-normal">L/d</span></span>
+                            </div>
+                            <div class="flex justify-between items-center bg-white/5 px-4 py-3 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                                <span class="text-blue-100 text-sm font-medium">NH₄OH Solution</span>
+                                <span class="font-bold text-blue-300 text-lg"><span id="out-vol-nh3">0.00</span> <span class="text-sm font-normal">L/d</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const MM_P = 30.974;
+        const MM_Fe = 55.845;
+        const MM_N = 14.007;
+        const MM_Cl = 35.45;
+        const MM_H2O2 = 34.0147;
+        const MM_FePO4 = 150.815;
+        const MM_NH3 = 17.031;
+        const density_h2o2_g_ml = 1.15; // Approx density for 35% H2O2
+        const density_nh3_g_ml = 0.90;  // Approx density for 30% aqueous ammonia (NH4OH)
+
+        // Formatter for numbers
+        const numFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+        const intFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+
+        function sync(sourceId, targetId) {
+            document.getElementById(targetId).value = document.getElementById(sourceId).value;
+            updateCalculation();
+        }
+
+        function updateCalculation() {
+            // 1. Get Input Values
+            const p_conc = parseFloat(document.getElementById('num-p-conc').value) || 0;
+            const flowrate = parseFloat(document.getElementById('num-flowrate').value) || 0;
+            const fe_p_ratio = parseFloat(document.getElementById('num-fe-p').value) || 0;
+            const h2o2_p_ratio = parseFloat(document.getElementById('num-h2o2-p').value) || 0;
+            const nh3_p_ratio = parseFloat(document.getElementById('num-nh3-p').value) || 0;
+            const fecl2_conc = parseFloat(document.getElementById('num-fecl2-conc').value) || 0;
+            const h2o2_conc = parseFloat(document.getElementById('num-h2o2-conc').value) || 0;
+            const nh3_conc = parseFloat(document.getElementById('num-nh3-conc').value) || 0;
+
+            // 2. Initial Calculations
+            const v_ww_l_day = flowrate * 1000.0;
+            const p_mass_mg_day = p_conc * v_ww_l_day;
+            const p_moles_day = (p_mass_mg_day / 1000.0) / MM_P;
+
+            // 3. Reagent Additions
+            // FeCl2
+            const fe_moles_day = p_moles_day * fe_p_ratio;
+            const v_fecl2_l_day = fe_moles_day / fecl2_conc;
+
+            // H2O2
+            const h2o2_moles_day = p_moles_day * h2o2_p_ratio;
+            const h2o2_pure_mass_g_day = h2o2_moles_day * MM_H2O2;
+            const h2o2_solution_mass_g_day = h2o2_pure_mass_g_day / (h2o2_conc / 100.0);
+            const v_h2o2_l_day = h2o2_solution_mass_g_day / (density_h2o2_g_ml * 1000.0);
+
+            // NH3 (as NH4OH solution)
+            const nh3_moles_day = p_moles_day * nh3_p_ratio;
+            const nh3_pure_mass_g_day = nh3_moles_day * MM_NH3;
+            const nh3_solution_mass_g_day = nh3_pure_mass_g_day / (nh3_conc / 100.0);
+            const v_nh3_l_day = nh3_solution_mass_g_day / (density_nh3_g_ml * 1000.0);
+
+            // 4. Total Volume
+            const v_total_l_day = v_ww_l_day + v_fecl2_l_day + v_h2o2_l_day + v_nh3_l_day;
+
+            // 5. Mass Balances & Final Values
+            // FePO4 Produced (governed by limiting reactant)
+            const fepo4_moles_day = Math.min(p_moles_day, fe_moles_day);
+            const fepo4_mass_kg_day = (fepo4_moles_day * MM_FePO4) / 1000.0;
+
+            // Residual Fe
+            const fe_residual_moles_day = fe_moles_day - fepo4_moles_day;
+            const fe_residual_mg_l = (fe_residual_moles_day * MM_Fe * 1000.0) / v_total_l_day;
+
+            // NH4-N
+            const n_moles_day = nh3_moles_day;
+            const nh4_n_mg_l = (n_moles_day * MM_N * 1000.0) / v_total_l_day;
+
+            // Chloride
+            const cl_moles_day = fe_moles_day * 2.0;
+            const cl_mg_l = (cl_moles_day * MM_Cl * 1000.0) / v_total_l_day;
+
+            // Final flowrate in CMD
+            const v_total_cmd = v_total_l_day / 1000.0;
+
+            // 6. Output to UI
+            document.getElementById('out-fepo4').textContent = numFormat.format(fepo4_mass_kg_day);
+            document.getElementById('out-fe-res').textContent = numFormat.format(fe_residual_mg_l);
+            document.getElementById('out-nh4').textContent = numFormat.format(nh4_n_mg_l);
+            document.getElementById('out-cl').textContent = numFormat.format(cl_mg_l);
+            document.getElementById('out-volume').textContent = numFormat.format(v_total_cmd);
+
+            // Reagent Volumes Output
+            document.getElementById('out-vol-fecl2').textContent = numFormat.format(v_fecl2_l_day);
+            document.getElementById('out-vol-h2o2').textContent = numFormat.format(v_h2o2_l_day);
+            document.getElementById('out-vol-nh3').textContent = numFormat.format(v_nh3_l_day);
+        }
+
+        // Initialize on load
+        window.onload = updateCalculation;
+    </script>
+</body>
+</html>
